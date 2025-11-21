@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 Flappy Bird - Blue Birthday Edition for Le Son Hung 🎂</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 400px;
+            height: 600px;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+            border: 4px solid #FFD700;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+        }
+
+        .birthday-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #FFB6C1 0%, #FFC0CB 100%);
+            border: 8px solid #FF1493;
+            border-radius: 20px;
+            padding: 40px;
+            width: 500px;
+            max-width: 90vw;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            animation: cardPop 0.6s ease-out;
+        }
+
+        @keyframes cardPop {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .birthday-card h1 {
+            color: #FF1493;
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
+        }
+
+        .birthday-card p {
+            color: #4169E1;
+            font-size: 24px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .birthday-card .emoji-line {
+            font-size: 40px;
+            margin: 20px 0;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .birthday-card button {
+            background: linear-gradient(135deg, #4169E1, #1E90FF);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .birthday-card button:hover {
+            transform: scale(1.05);
+        }
+
+        .game-over-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #4169E1, #1E90FF);
+            border: 6px solid #FFD700;
+            border-radius: 20px;
+            padding: 30px;
+            width: 350px;
+            text-align: center;
+            z-index: 999;
+            display: none;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .game-over-modal h2 {
+            color: #FFD700;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .game-over-modal p {
+            color: white;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        .game-over-modal .emoji-line {
+            font-size: 32px;
+            margin: 15px 0;
+        }
+
+        .game-over-modal button {
+            background: #FFD700;
+            color: #4169E1;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .game-over-modal button:hover {
+            transform: scale(1.05);
+        }
+
+        .loss-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #FFB6D9, #FFC0E0);
+            border: 6px solid #FF69B4;
+            border-radius: 20px;
+            padding: 30px;
+            width: 350px;
+            text-align: center;
+            z-index: 999;
+            display: none;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .loss-modal h2 {
+            color: #FF1493;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .loss-modal p {
+            color: #C71585;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        .loss-modal .emoji-line {
+            font-size: 32px;
+            margin: 15px 0;
+        }
+
+        .loss-modal button {
+            background: linear-gradient(135deg, #FF1493, #FF69B4);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .loss-modal button:hover {
+            transform: scale(1.05);
+        }
+
+        .score-display {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: #4169E1;
+            font-size: 24px;
+            font-weight: bold;
+            background: rgba(255, 215, 0, 0.9);
+            padding: 10px 20px;
+            border-radius: 10px;
+            z-index: 100;
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #4169E1;
+            font-size: 14px;
+            font-weight: bold;
+            background: rgba(255, 215, 0, 0.8);
+            padding: 8px 15px;
+            border-radius: 8px;
+            z-index: 100;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 900;
+        }
+
+        .milestone-card {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        background: linear-gradient(135deg, #FFB6D9 0%, #FFD9E8 100%);
+        border: 6px solid #FF69B4;
+        border-radius: 25px;
+        padding: 40px;
+        width: 500px;
+        max-width: 90vw;
+        text-align: center;
+        z-index: 1001;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        animation: milestonePopIn 0.6s ease-out forwards;
+        display: none; /* quan trọng nè */
+        }
+
+        @keyframes milestonePopIn {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .milestone-card h2 {
+            color: #FF1493;
+            font-size: 42px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.6);
+        }
+
+        .milestone-card p {
+            color: #C71585;
+            font-size: 22px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .cake-container {
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 180px;
+        }
+
+        #blowCakesCanvas {
+            cursor: pointer;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+
+        .milestone-card .emoji-line {
+            font-size: 36px;
+            margin: 15px 0;
+        }
+
+        .blow-instruction {
+            color: #FF1493;
+            font-size: 16px;
+            font-style: italic;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="birthday-card" id="birthdayCard">
+        <h1>🎂HAPPY BIRTHDAY!🎂</h1>
+        <div class="emoji-line">🎉 🎈 🎁 🎈 🎉</div>
+        <p>Bé Lê Sơn Hùng ơi,</p>
+        <p>Chúc bé học thật giỏi</p>
+        <p>ăn mau chóng lớn</p>
+        <p>và đừng quên bthao nheee</p>
+        <div class="emoji-line">🎊 🎂 🎊</div>
+        <button onclick="startGame()">Chơi để lớn thêm 1 tuổi 🎮</button>
+    </div>
+
+    <div class="game-over-modal" id="gameOverModal">
+        <h2>🎂BÉ LÊ SƠN HÙNG ĐÃ THÊM 1 TUỔI 🎂</h2>
+        <div class="emoji-line">🎉 THÀNH CÔNG🎊 🎉</div>
+        <p>Congratulations!</p>
+        <p>Your Score: <span id="finalScore">0</span></p>
+        <p>Happy Birthday bé🎈</p>
+        <p>Chúc bé luôn yêu đời nhé 🌟</p>
+        <div class="emoji-line">🎂 💙 🎂</div>
+        <button onclick="restartGame()">Chơi lại đi 🎮</button>
+    </div>
+
+    <div class="loss-modal" id="lossModal">
+        <h2>💔 Rồi xong! 💔</h2>
+        <div class="emoji-line">😢 bé không thể lớn 😢</div>
+        <p>Đừng lo bé Hùng ơi!</p>
+        <p>Your Score: <span id="lossScore">0</span></p>
+        <p>Chơi lại thôi 🌟</p>
+        <div class="emoji-line">💙 🎈 💙</div>
+        <button onclick="restartGame()">Chiến lại thôi 🎮</button>
+    </div>
+
+    <div class="milestone-card" id="milestoneCard">
+        <h2>🎊 Growing Up! 🎊</h2>
+        <p>Bé đã thêm 1 tuổi!</p>
+        <p>Bé đã chiến thắng!</p>
+        <div class="cake-container">
+            <canvas id="blowCakesCanvas" width="250" height="160"></canvas>
+        </div>
+        <div class="blow-instruction">Click vô ngọn lửa để thổi nến 🌬️</div>
+        <div class="emoji-line">🎈 🎉 🎁 🎉 🎈</div>
+    </div>
+
+    <div class="container" id="gameContainer">
+        <div class="score-display" id="scoreDisplay">Score: 0</div>
+        <div class="instructions">Click hoặc nhấn SPACE để Nhảy! 🎂</div>
+        <canvas id="gameCanvas" width="400" height="600"></canvas>
+    </div>
+
+    <audio id="bgMusic" loop volume="0.5">
+        <source src="sn.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="game.js"></script>
+</body>
+</html>
